@@ -1,0 +1,89 @@
+"""
+makemore in PyTorch, Part 2: A WaveNet From Your Own Layers
+
+Assembled from your step-by-step solutions.
+"""
+
+import numpy as np
+
+# Step 1 - load_splits
+import os
+import random
+import tempfile
+import urllib.request
+import torch
+
+
+def load_splits(block_size=8, seed=42):
+    """Return (itos, {'train': (X, Y), 'dev': (X, Y), 'test': (X, Y)}) with block_size character context."""
+    url = "https://raw.githubusercontent.com/karpathy/makemore/master/names.txt"
+    path = os.path.join(tempfile.gettempdir(), "makemore_names.txt")
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        urllib.request.urlretrieve(url, path)
+
+    with open(path, "r", encoding="utf-8") as f:
+        words = [line.strip() for line in f if line.strip()]
+
+    chars = sorted({ch for w in words for ch in w})
+    itos = {0: ".", **{i: ch for i, ch in enumerate(chars, start=1)}}
+    stoi = {ch: i for i, ch in itos.items()}
+
+    shuffled = words.copy()
+    random.Random(seed).shuffle(shuffled)
+    n = len(shuffled)
+    n1 = int(0.8 * n)
+    n2 = int(0.9 * n)
+
+    def build_dataset(split_words):
+        xs, ys = [], []
+        for w in split_words:
+            context = [0] * block_size
+            for ch in w + ".":
+                ix = stoi[ch]
+                xs.append(context)
+                ys.append(ix)
+                context = context[1:] + [ix]
+        X = torch.tensor(xs, dtype=torch.long)
+        Y = torch.tensor(ys, dtype=torch.long)
+        return X, Y
+
+    splits = {
+        "train": build_dataset(shuffled[:n1]),
+        "dev": build_dataset(shuffled[n1:n2]),
+        "test": build_dataset(shuffled[n2:]),
+    }
+    return itos, splits
+
+# Step 2 - Linear (not yet solved)
+# TODO: implement
+
+# Step 3 - Tanh and activation_stats (not yet solved)
+# TODO: implement
+
+# Step 4 - BatchNorm1d (not yet solved)
+# TODO: implement
+
+# Step 5 - Embedding (not yet solved)
+# TODO: implement
+
+# Step 6 - FlattenConsecutive (not yet solved)
+# TODO: implement
+
+# Step 7 - Sequential (not yet solved)
+# TODO: implement
+
+# Step 8 - build_wavenet (not yet solved)
+# TODO: implement
+
+# Step 9 - train (not yet solved)
+# TODO: implement
+
+# Step 10 - smooth (not yet solved)
+# TODO: implement
+
+# Step 11 - evaluate (not yet solved)
+# TODO: implement
+
+# Step 12 - sample (not yet solved)
+# TODO: implement
+
