@@ -74,8 +74,28 @@ class Linear:
     def parameters(self):
         return [self.weight, self.bias] if self.bias != None else [self.weight]
 
-# Step 3 - Tanh and activation_stats (not yet solved)
-# TODO: implement
+# Step 3 - Tanh and activation_stats
+import torch
+
+class Tanh:
+    def __call__(self, x):
+        """tanh(x), also stored in self.out."""
+        x = torch.tanh(x)
+        self.out = x
+        return self.out
+
+    def parameters(self):
+        return []
+
+
+def activation_stats(t, threshold=0.97):
+    """{'mean': float, 'std': float, 'saturated': percent of |t| > threshold}."""
+    ## 统计落入饱和区的神经元占比
+    return {
+        "mean": t.mean().item(),
+        "std": t.std().item(),
+        "saturated": (t.abs() > threshold).float().mean().item()*100
+    }
 
 # Step 4 - BatchNorm1d (not yet solved)
 # TODO: implement
