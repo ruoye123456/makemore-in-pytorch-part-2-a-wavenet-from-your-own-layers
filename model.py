@@ -54,8 +54,25 @@ def load_splits(block_size=8, seed=42):
     }
     return itos, splits
 
-# Step 2 - Linear (not yet solved)
-# TODO: implement
+# Step 2 - Linear
+import torch
+
+class Linear:
+    def __init__(self, fan_in, fan_out, bias=True, gain=1.0, generator=None):
+        """Kaiming-initialised weight (fan_in, fan_out) and an optional zero bias."""
+        self.weight = gain/(fan_in ** 0.5) * torch.randn((fan_in, fan_out),generator=generator)
+        self.bias = torch.zeros(fan_out) if bias == True else None
+
+    def __call__(self, x):
+        """x @ weight (+ bias), also stored in self.out."""
+        x = x @ self.weight
+        if self.bias != None:
+            x = x + self.bias
+        self.out = x
+        return self.out
+
+    def parameters(self):
+        return [self.weight, self.bias] if self.bias != None else [self.weight]
 
 # Step 3 - Tanh and activation_stats (not yet solved)
 # TODO: implement
