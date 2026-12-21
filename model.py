@@ -250,8 +250,22 @@ def smooth(values, k):
     values = values.mean(dim=1)
     return values.tolist()
 
-# Step 11 - evaluate (not yet solved)
-# TODO: implement
+# Step 11 - evaluate
+import torch
+import torch.nn.functional as F
+
+def evaluate(model, X, Y):
+    """Mean cross-entropy in evaluation mode, as a float; layers back in training mode afterwards."""
+    for l in model.layers:
+        l.training = False
+    
+    with torch.no_grad():
+        loss = F.cross_entropy(model(X), Y)
+    
+    for l in model.layers:
+        l.training = True
+
+    return loss.item()
 
 # Step 12 - sample (not yet solved)
 # TODO: implement
