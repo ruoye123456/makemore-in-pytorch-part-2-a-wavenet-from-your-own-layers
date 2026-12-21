@@ -150,11 +150,38 @@ class Embedding:
     def parameters(self):
         return [self.weight]
 
-# Step 6 - FlattenConsecutive (not yet solved)
-# TODO: implement
+# Step 6 - FlattenConsecutive
+import torch
 
-# Step 7 - Sequential (not yet solved)
-# TODO: implement
+class FlattenConsecutive:
+    def __init__(self, n):
+        self.n = n
+
+    def __call__(self, x):
+        """(B, T, C) -> (B, T // n, C * n), dropping a middle dimension of 1."""
+        B, T, C = x.shape
+        x = x.reshape(B, T//self.n, C*self.n).squeeze(1)
+        self.out = x
+        return self.out
+
+    def parameters(self):
+        return []
+
+# Step 7 - Sequential
+class Sequential:
+    def __init__(self, layers):
+        self.layers = layers
+
+    def __call__(self, x):
+        """Pass x through every layer in order."""
+        for l in self.layers:
+            x = l(x)
+        self.out = x
+        return self.out
+
+    def parameters(self):
+        """Every layer's parameters, in one flat list."""
+        return [l.parameters() for l in self.layers]
 
 # Step 8 - build_wavenet (not yet solved)
 # TODO: implement
