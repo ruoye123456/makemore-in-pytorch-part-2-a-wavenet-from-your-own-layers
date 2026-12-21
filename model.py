@@ -181,7 +181,8 @@ class Sequential:
 
     def parameters(self):
         """Every layer's parameters, in one flat list."""
-        return [l.parameters() for l in self.layers]
+        ## 这里应该再解一层参数
+        return [p for l in self.layers for p in l.parameters()]
 
 # Step 8 - build_wavenet (not yet solved)
 # TODO: implement
