@@ -205,8 +205,38 @@ def build_wavenet(vocab_size=27, n_embd=10, n_hidden=68, seed=42):
         
     return model
 
-# Step 9 - train (not yet solved)
-# TODO: implement
+# Step 9 - train
+import torch
+import torch.nn.functional as F
+
+def train(model, X, Y, steps, batch_size=32, lr=0.1, seed=0):
+    """Minibatch SGD with lr, then lr / 10 for the last quarter. Returns (losses, update-to-data log ratios)."""
+    g = torch.Generator().manual_seed(seed)
+    n = X.shape[0]
+    losses = []
+    ud = []
+
+    for _ in range(steps):
+        for p in model.parameters():
+            p.grad = None
+        idx = torch.randint(0, n, (batch_size,), generator=g)
+        x, y = X[idx], Y[idx]
+        _lr = lr if _ < int(0.75 * steps) else lr / 10
+        logits = model(x)
+        loss = F.cross_entropy(logits, y)
+        loss.backward()
+        losses.append(loss.item())
+
+        with torch.no_grad():
+            for p in model.parameters():
+                p.data -= _lr * p.grad
+            ud.append([
+                ((_lr * p.grad).std() / p.std()).log10().item()
+                for p in model.parameters()
+                if p.ndim == 2
+            ])
+            
+    return losses, ud
 
 # Step 10 - smooth (not yet solved)
 # TODO: implement
