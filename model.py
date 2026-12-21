@@ -267,6 +267,32 @@ def evaluate(model, X, Y):
 
     return loss.item()
 
-# Step 12 - sample (not yet solved)
-# TODO: implement
+# Step 12 - sample
+import torch
+import torch.nn.functional as F
+
+def sample(model, itos, n, seed, block_size=8):
+    """Sample n names in evaluation mode, each from a context of block_size '.' tokens."""
+    for l in model.layers:
+        l.training = False
+
+    g = torch.Generator().manual_seed(seed)
+    names = []
+    with torch.no_grad():
+        for _ in range(n):
+            out = []
+            context = [0] * block_size
+            while True:
+                logits = model(torch.tensor([context], dtype=torch.long))
+                probs = F.softmax(logits, dim=1)
+                ix = torch.multinomial(probs, num_samples=1, generator=g).item()
+                context = context[1:] + [ix]
+                if ix == 0:
+                    break
+                out.append(itos[ix])
+            names.append("".join(out))
+    for l in model.layers:
+        l.training = True
+    
+    return names
 
