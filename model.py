@@ -97,8 +97,43 @@ def activation_stats(t, threshold=0.97):
         "saturated": (t.abs() > threshold).float().mean().item()*100
     }
 
-# Step 4 - BatchNorm1d (not yet solved)
-# TODO: implement
+# Step 4 - BatchNorm1d
+import torch
+
+class BatchNorm1d:
+    def __init__(self, dim, eps=1e-5, momentum=0.1):
+        """gamma, beta (parameters); running_mean, running_var (buffers); training flag."""
+        self.eps = eps
+        self.momentum = momentum
+        self.training = True
+
+        self.gamma = torch.ones(dim)
+        self.beta = torch.zeros(dim)
+
+        self.running_var = torch.ones(dim)
+        self.running_mean = torch.zeros(dim)
+
+    def __call__(self, x):
+        """Normalize over every dimension but the last; batch stats in training, running stats in eval."""
+        ## 注意这个求均值的维度是除了最后一维的所有维度
+        if self.training == True:
+            ndim = len(x.shape)
+            dims = tuple(range(ndim-1))
+            x_mean = x.mean(dims, keepdim=False)
+            x_var = x.var(dims, keepdim=False)
+            with torch.no_grad():
+                self.running_mean = (1 - self.momentum) * self.running_mean + self.momentum * x_mean
+                self.running_var = (1 - self.momentum) * self.running_var + self.momentum * x_var
+        else:
+            x_mean = self.running_mean
+            x_var = self.running_var
+
+        self.out = self.gamma * (x - x_mean)/((x_var + self.eps) ** 0.5) + self.beta
+        
+        return self.out
+
+    def parameters(self):
+        return [self.gamma, self.beta]
 
 # Step 5 - Embedding (not yet solved)
 # TODO: implement
