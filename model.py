@@ -238,8 +238,17 @@ def train(model, X, Y, steps, batch_size=32, lr=0.1, seed=0):
             
     return losses, ud
 
-# Step 10 - smooth (not yet solved)
-# TODO: implement
+# Step 10 - smooth
+import torch
+
+def smooth(values, k):
+    """Mean of every k consecutive values; ValueError unless len(values) is a multiple of k."""
+    if len(values) % k != 0:
+        raise ValueError(f"len(values)({len(values)})must be a multiple of k ({k})")
+    values = torch.as_tensor(values, dtype=float)
+    values = values.reshape(-1, k)
+    values = values.mean(dim=1)
+    return values.tolist()
 
 # Step 11 - evaluate (not yet solved)
 # TODO: implement
